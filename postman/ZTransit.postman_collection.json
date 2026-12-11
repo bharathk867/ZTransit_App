@@ -1,0 +1,310 @@
+{
+  "info": {
+    "_postman_id": "a7d9b6f0-9c1e-4d5a-b3c2-202612110001",
+    "name": "ZTransit – Public Transport Assistant API",
+    "description": "Complete Postman collection for all ZTransit backend endpoints powered by Chennai MTC GTFS Static and Reclaim Chennai GTFS-Realtime feeds.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Service is healthy', function () { pm.expect(pm.response.json().ok).to.eql(true); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "health"]
+        }
+      }
+    },
+    {
+      "name": "2. Transport Status (Realtime + GTFS)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Realtime freshness present', function () { pm.expect(['LIVE', 'STALE', 'UNAVAILABLE']).to.include(pm.response.json().realtime.freshness); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transport/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transport", "status"]
+        }
+      }
+    },
+    {
+      "name": "3. Live Vehicle Positions",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 or 503 if upstream unavailable', function () { pm.expect([200, 503]).to.include(pm.response.code); });",
+              "pm.test('Response contains vehicles array', function () { pm.expect(pm.response.json().vehicles).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transport/vehicles?onTripOnly=true&limit=50",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transport", "vehicles"],
+          "query": [
+            { "key": "onTripOnly", "value": "true" },
+            { "key": "limit", "value": "50" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Live Trip Updates",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200 or 503', function () { pm.expect([200, 503]).to.include(pm.response.code); });",
+              "pm.test('Response contains tripUpdates array', function () { pm.expect(pm.response.json().tripUpdates).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/transport/trip-updates?limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "transport", "trip-updates"],
+          "query": [
+            { "key": "limit", "value": "20" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Search Bus Routes",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Routes array returned', function () { pm.expect(pm.response.json().routes).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/routes?q=102&limit=20&offset=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "routes"],
+          "query": [
+            { "key": "q", "value": "102" },
+            { "key": "limit", "value": "20" },
+            { "key": "offset", "value": "0" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Get Route Details by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Route has directions', function () { pm.expect(pm.response.json().route.directions).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/routes/102",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "routes", "102"]
+        }
+      }
+    },
+    {
+      "name": "7. Search Bus Stops",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Stops array returned', function () { pm.expect(pm.response.json().stops).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stops?q=Siruseri&limit=20&offset=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stops"],
+          "query": [
+            { "key": "q", "value": "Siruseri" },
+            { "key": "limit", "value": "20" },
+            { "key": "offset", "value": "0" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Get Stop Details by ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Stop and serving routes returned', function () { pm.expect(pm.response.json().stop.stopId).to.eql('S00001'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stops/S00001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stops", "S00001"]
+        }
+      }
+    },
+    {
+      "name": "9. Get Stop Scheduled Departures",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Departures array returned', function () { pm.expect(pm.response.json().departures).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stops/S00001/times?limit=25",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stops", "S00001", "times"],
+          "query": [
+            { "key": "limit", "value": "25" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. Plan Journey (GTFS Timetable)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Contains disclaimer and journeys array', function () { var d = pm.response.json(); pm.expect(d.journeys).to.be.an('array'); pm.expect(d.scheduleBasis).to.eql('GTFS_STATIC_TIMETABLE'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/journey?from=S00045&to=S03310&limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "journey"],
+          "query": [
+            { "key": "from", "value": "S00045" },
+            { "key": "to", "value": "S03310" },
+            { "key": "limit", "value": "20" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Invalid Stop Journey Error (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Returns ok: false', function () { pm.expect(pm.response.json().ok).to.eql(false); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/journey?from=UNKNOWN_STOP&to=S00001",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "journey"],
+          "query": [
+            { "key": "from", "value": "UNKNOWN_STOP" },
+            { "key": "to", "value": "S00001" }
+          ]
+        }
+      }
+    }
+  ]
+}

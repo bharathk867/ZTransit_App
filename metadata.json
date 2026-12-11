@@ -1,0 +1,6 @@
+{
+  "name": "ZTransit – Public Transport Assistant",
+  "description": "Chennai MTC public transport assistant with real GTFS routes, bus stop schedules, timetable journey planning, and live vehicle tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
